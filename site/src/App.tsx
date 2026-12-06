@@ -808,8 +808,25 @@ export function App({initialRoute}: {initialRoute?: string} = {}) {
     };
   }, []);
   useEffect(() => {
+    const style = document.createElement('style');
+    style.append(
+      document.createTextNode(
+        '*,*::before,*::after{transition:none !important}',
+      ),
+    );
+    document.head.append(style);
+    void document.body.offsetHeight;
     publishScheme(pinned, rendered);
     setColorScheme(rendered);
+    let inner = 0;
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => style.remove());
+    });
+    return () => {
+      cancelAnimationFrame(outer);
+      if (inner) cancelAnimationFrame(inner);
+      style.remove();
+    };
   }, [pinned, rendered, setColorScheme]);
   function toggleScheme() {
     const target = rendered === 'light' ? 'dark' : 'light';
@@ -831,6 +848,7 @@ export function App({initialRoute}: {initialRoute?: string} = {}) {
       : route === '/sitemap'
       ? 'sitemap'
       : 'unknown';
+  const focusedRoute = useRef<string | null>(null);
   useEffect(() => {
     const info = metadata(route);
     document.title = info.title;
@@ -849,6 +867,12 @@ export function App({initialRoute}: {initialRoute?: string} = {}) {
     document
       .querySelector('link[rel="canonical"]')
       ?.setAttribute('href', origin + pagePath(route));
+    if (focusedRoute.current === null || focusedRoute.current === route) {
+      focusedRoute.current = route;
+      return;
+    }
+    focusedRoute.current = route;
+    document.getElementById('content')?.focus();
   }, [route]);
   return (
     <>
@@ -914,7 +938,7 @@ export function App({initialRoute}: {initialRoute?: string} = {}) {
           </a>
         </div>
       </header>
-      <div id="content" tabIndex={-1}>
+      <main id="content" tabIndex={-1}>
         {page === 'home' ? (
           <Home />
         ) : name ? (
@@ -942,7 +966,7 @@ export function App({initialRoute}: {initialRoute?: string} = {}) {
             />
           </section>
         )}
-      </div>
+      </main>
       <footer
         className={`site-footer${
           page === 'home' ? ' site-footer-cinema' : ''

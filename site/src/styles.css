@@ -275,6 +275,9 @@ code {
   display: grid;
 }
 .github-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
   font-size: 12px;
   font-weight: 600;
 }
@@ -283,7 +286,7 @@ code {
   margin: auto;
   padding: 78px 64px 80px;
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   gap: 70px;
   align-items: center;
 }
@@ -304,10 +307,13 @@ code {
   color: var(--ember);
 }
 .hero-copy > p {
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.9;
   color: var(--muted);
   margin-bottom: 28px;
+}
+.hero > * {
+  min-width: 0;
 }
 .hero-actions {
   display: flex;
@@ -328,21 +334,28 @@ code {
   line-height: 1.5;
   transition: background 0.15s, transform 0.15s;
 }
-.action:hover {
-  background: #b84c17;
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .action:hover {
+    background: #b84c17;
+    transform: translateY(-2px);
+  }
 }
 .action.light {
   background: #f4efe6;
   color: #171513;
 }
 .text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
   font-size: 13px;
   font-weight: 600;
   line-height: 1.7;
 }
-.text-link:hover {
-  color: var(--ember);
+@media (hover: hover) {
+  .text-link:hover {
+    color: var(--ember);
+  }
 }
 .install-mini {
   display: flex;
@@ -434,7 +447,7 @@ code {
   margin: 0;
 }
 .manifesto-grid p {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--muted);
   margin: 0;
 }
@@ -499,8 +512,10 @@ code {
   padding-top: 20px;
   font-size: 15px;
 }
-.pick a:hover {
-  color: var(--ember);
+@media (hover: hover) {
+  .pick a:hover {
+    color: var(--ember);
+  }
 }
 .pick p {
   color: var(--muted);
@@ -542,6 +557,11 @@ code {
   gap: 24px;
   font-size: 11px;
   color: var(--muted);
+}
+.site-footer > div a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
 }
 .page {
   max-width: 1440px;
@@ -676,8 +696,10 @@ code {
   letter-spacing: -0.02em;
   margin: 0;
 }
-.gallery-info a:hover {
-  color: var(--ember);
+@media (hover: hover) {
+  .gallery-info a:hover {
+    color: var(--ember);
+  }
 }
 .gallery-info p {
   font-size: 12px;
@@ -732,10 +754,15 @@ code {
 .directory-group a span {
   opacity: 0;
 }
-.directory-group a:hover,
 .directory-group a[aria-current='page'] {
   background: var(--surface);
   color: var(--ember);
+}
+@media (hover: hover) {
+  .directory-group a:hover {
+    background: var(--surface);
+    color: var(--ember);
+  }
 }
 .directory-group a[aria-current='page'] span {
   opacity: 1;
@@ -829,6 +856,7 @@ code {
 }
 .code {
   position: relative;
+  min-width: 0;
   background: #171513;
   color: #f4efe6;
   border-radius: 10px;
@@ -853,7 +881,8 @@ code {
   max-height: 500px;
   line-height: 1.9;
   tab-size: 2;
-  white-space: pre;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .code code {
   font-size: 12px;
@@ -1142,7 +1171,6 @@ code {
     gap: 14px;
   }
   .site-header nav {
-    order: 3;
     width: 100%;
     gap: 28px;
     font-size: 12px;
@@ -1151,7 +1179,7 @@ code {
     padding: 8px 0;
   }
   .hero {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 48px;
     padding: 44px 24px 56px;
   }
@@ -1160,7 +1188,7 @@ code {
     margin-bottom: 24px;
   }
   .hero-copy > p {
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   .hero-actions {
     gap: 20px;
@@ -1200,7 +1228,7 @@ code {
     font-size: 28px;
   }
   .manifesto-grid p {
-    font-size: 12px;
+    font-size: 0.75rem;
   }
   .stat {
     grid-column: 1/-1;
@@ -1618,7 +1646,7 @@ code {
   letter-spacing: -0.03em;
 }
 .cinema-description {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: rgba(255, 255, 255, 0.8);
   line-height: 1.9;
   margin-bottom: 32px;
@@ -1635,8 +1663,10 @@ code {
   border-bottom: 1px solid rgba(255, 255, 255, 0.4);
   padding: 10px 0;
 }
-.cinema-native-link:hover {
-  border-color: white;
+@media (hover: hover) {
+  .cinema-native-link:hover {
+    border-color: white;
+  }
 }
 .cinema-bottom {
   position: absolute;
@@ -1698,7 +1728,7 @@ code {
   margin: 0 0 24px;
 }
 .shared-api-copy > p {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--muted);
   line-height: 1.9;
 }
@@ -1744,8 +1774,10 @@ code {
   font-size: 12px;
   color: var(--muted);
 }
-.home-map-grid > a:hover h3 {
-  color: var(--ember);
+@media (hover: hover) {
+  .home-map-grid > a:hover h3 {
+    color: var(--ember);
+  }
 }
 .native-intro {
   display: grid;
@@ -1776,8 +1808,10 @@ code {
   font-size: 14px;
   background: var(--surface);
 }
-.site-map-main a:hover {
-  color: var(--ember);
+@media (hover: hover) {
+  .site-map-main a:hover {
+    color: var(--ember);
+  }
 }
 .site-map-groups {
   display: grid;
@@ -1803,8 +1837,10 @@ code {
   font-size: 11px;
   color: var(--muted);
 }
-.site-map-groups a:hover strong {
-  color: var(--ember);
+@media (hover: hover) {
+  .site-map-groups a:hover strong {
+    color: var(--ember);
+  }
 }
 .site-footer > div {
   flex-wrap: wrap;
@@ -1848,7 +1884,7 @@ code {
     font-size: 22px;
   }
   .cinema-description {
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
   .cinema-actions {
     align-items: flex-start;
