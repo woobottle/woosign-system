@@ -14,14 +14,24 @@
   --line: #d8d0c3;
   --ember: #d35b1f;
   --display: Woobottle, Georgia, serif;
-  color-scheme: light;
+  color-scheme: light dark;
   font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
     'Noto Sans KR', sans-serif;
   color: var(--ink);
   background: var(--paper);
   font-synthesis: none;
 }
-:root[data-theme='dark'] {
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name='color-scheme'][content='light'])) {
+    --paper: #171513;
+    --ink: #f4efe6;
+    --surface: #2a2622;
+    --island: #2a2622;
+    --muted: #b9b1a5;
+    --line: #494239;
+  }
+}
+:root:has(> head > meta[name='color-scheme'][content='dark']) {
   --paper: #171513;
   --ink: #f4efe6;
   --surface: #2a2622;
@@ -29,6 +39,9 @@
   --muted: #b9b1a5;
   --line: #494239;
   color-scheme: dark;
+}
+:root:has(> head > meta[name='color-scheme'][content='light']) {
+  color-scheme: light;
 }
 * {
   box-sizing: border-box;
@@ -212,6 +225,9 @@ code {
   gap: 20px;
 }
 .theme-button {
+  position: relative;
+  display: grid;
+  place-items: center;
   width: 36px;
   height: 36px;
   border: 1px solid var(--line);
@@ -220,6 +236,43 @@ code {
   color: var(--ink);
   font-size: 24px;
   line-height: 1;
+  padding: 0;
+}
+.theme-option {
+  display: grid;
+  place-items: center;
+}
+.theme-option.to-light {
+  display: none;
+}
+.theme-option-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name='color-scheme'][content='light']))
+    .theme-option.to-dark {
+    display: none;
+  }
+  :root:not(:has(> head > meta[name='color-scheme'][content='light']))
+    .theme-option.to-light {
+    display: grid;
+  }
+}
+:root:has(> head > meta[name='color-scheme'][content='dark'])
+  .theme-option.to-dark {
+  display: none;
+}
+:root:has(> head > meta[name='color-scheme'][content='dark'])
+  .theme-option.to-light {
+  display: grid;
 }
 .github-link {
   font-size: 12px;
@@ -1462,22 +1515,9 @@ code {
 }
 .home-experience .hero-specimen,
 .home-experience .pick-preview {
-  --paper: #f4efe6;
-  --ink: #171513;
-  --muted: #746e65;
-  --surface: #eae4d8;
-  --line: #d8d0c3;
   color: var(--ink);
   background: var(--surface);
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.25);
-}
-:root[data-theme='dark'] .home-experience .hero-specimen,
-:root[data-theme='dark'] .home-experience .pick-preview {
-  --paper: #171513;
-  --ink: #f4efe6;
-  --muted: #b9b1a5;
-  --surface: #2a2622;
-  --line: #494239;
 }
 .home-experience .manifesto {
   background: rgba(244, 239, 230, 0.06);

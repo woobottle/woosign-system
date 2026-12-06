@@ -13,6 +13,15 @@ function mount(children: React.ReactNode) {
     </ThemeProvider>,
   );
 }
+function ensureMeta(name: string, content: string) {
+  let meta = document.head.querySelector(`meta[name="${name}"]`);
+  if (!meta) {
+    meta = document.createElement('meta');
+    meta.setAttribute('name', name);
+    document.head.append(meta);
+  }
+  meta.setAttribute('content', content);
+}
 beforeEach(() => {
   window.history.replaceState(null, '', '/woosign/');
   window.matchMedia = jest.fn().mockReturnValue({
@@ -22,6 +31,8 @@ beforeEach(() => {
   });
   localStorage.clear();
   window.scrollTo = jest.fn();
+  ensureMeta('theme-color', '#F4EFE6');
+  ensureMeta('color-scheme', 'light dark');
 });
 afterEach(cleanup);
 it.each(names)('renders %s with a corresponding code sample', name => {
@@ -55,11 +66,29 @@ it('opens the detail route and changes the disabled state', () => {
   expect(button).toBeDisabled();
   expect(screen.getByText(/disabled=\{true\}/)).toBeInTheDocument();
 });
-it('persists theme selection', () => {
+it('persists a dark override and returns to the system scheme', () => {
   mount(<App />);
-  fireEvent.click(screen.getByRole('button', {name: '다크 테마로 변경'}));
-  expect(document.documentElement.dataset.theme).toBe('dark');
+  expect(localStorage.getItem('woosign-theme')).toBeNull();
+  expect(document.querySelector('meta[name="color-scheme"]')).toHaveAttribute(
+    'content',
+    'light dark',
+  );
+  fireEvent.click(screen.getByRole('button', {name: /다크 테마로 변경/}));
+  expect(document.querySelector('meta[name="color-scheme"]')).toHaveAttribute(
+    'content',
+    'dark',
+  );
+  expect(document.querySelector('meta[name="theme-color"]')).toHaveAttribute(
+    'content',
+    '#171513',
+  );
   expect(localStorage.getItem('woosign-theme')).toBe('dark');
+  fireEvent.click(screen.getByRole('button', {name: /라이트 테마로 변경/}));
+  expect(localStorage.getItem('woosign-theme')).toBeNull();
+  expect(document.querySelector('meta[name="color-scheme"]')).toHaveAttribute(
+    'content',
+    'light dark',
+  );
 });
 it('allows the home routine to be completed', () => {
   mount(<App />);
@@ -143,7 +172,10 @@ it('updates route when browser back navigation fires', () => {
 it('restores saved dark theme on mount', () => {
   localStorage.setItem('woosign-theme', 'dark');
   mount(<App />);
-  expect(document.documentElement.dataset.theme).toBe('dark');
+  expect(document.querySelector('meta[name="color-scheme"]')).toHaveAttribute(
+    'content',
+    'dark',
+  );
   expect(localStorage.getItem('woosign-theme')).toBe('dark');
 });
 

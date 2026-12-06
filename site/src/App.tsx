@@ -701,19 +701,49 @@ function SiteMap() {
     </section>
   );
 }
-function initialTheme(): 'light' | 'dark' {
+type PinnedScheme = 'light' | 'dark';
+const themeKey = 'woosign-theme';
+function pinnedScheme(): PinnedScheme | null {
+  if (typeof localStorage === 'undefined') return null;
   try {
-    return localStorage.getItem('woosign-theme') === 'dark' ? 'dark' : 'light';
+    const value = localStorage.getItem(themeKey);
+    return value === 'light' || value === 'dark' ? value : null;
   } catch {
+    return null;
+  }
+}
+function systemScheme(): PinnedScheme {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function')
     return 'light';
+  return window.matchMedia('(prefers-color-scheme: dark)').matches
+    ? 'dark'
+    : 'light';
+}
+function publishScheme(pinned: PinnedScheme | null, rendered: PinnedScheme) {
+  const content = pinned ?? 'light dark';
+  let meta = document.querySelector('meta[name="color-scheme"]');
+  if (!meta) {
+    meta = document.createElement('meta');
+    meta.setAttribute('name', 'color-scheme');
+    document.head.append(meta);
+  }
+  meta.setAttribute('content', content);
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', rendered === 'dark' ? '#171513' : '#F4EFE6');
+  try {
+    if (pinned) localStorage.setItem(themeKey, pinned);
+    else localStorage.removeItem(themeKey);
+  } catch {
+    /* Storage is optional. */
   }
 }
 export function App({initialRoute}: {initialRoute?: string} = {}) {
   const [route, setRoute] = useState(() => initialRoute ?? readRoute());
   const routeRef = useRef(route);
-  const [scheme, setScheme] = useState<'light' | 'dark'>('light');
-  const [savedScheme] = useState(initialTheme);
-  useEffect(() => setScheme(savedScheme), [savedScheme]);
+  const [pinned, setPinned] = useState<PinnedScheme | null>(pinnedScheme);
+  const [system, setSystem] = useState<PinnedScheme>(systemScheme);
+  const rendered = pinned ?? system;
   const {setColorScheme} = W.useTheme();
   useEffect(() => {
     const update = () => {
@@ -759,14 +789,33 @@ export function App({initialRoute}: {initialRoute?: string} = {}) {
     };
   }, []);
   useEffect(() => {
-    setColorScheme(scheme);
-    document.documentElement.dataset.theme = scheme;
-    try {
-      localStorage.setItem('woosign-theme', scheme);
-    } catch {
-      /* Storage is optional. */
-    }
-  }, [scheme, setColorScheme]);
+    const query = window.matchMedia('(prefers-color-scheme: dark)');
+    const syncSystem = () => setSystem(query.matches ? 'dark' : 'light');
+    const syncStorage = (event: StorageEvent) => {
+      if (event.key !== themeKey) return;
+      setPinned(
+        event.newValue === 'light' || event.newValue === 'dark'
+          ? event.newValue
+          : null,
+      );
+    };
+    syncSystem();
+    query.addEventListener('change', syncSystem);
+    window.addEventListener('storage', syncStorage);
+    return () => {
+      query.removeEventListener('change', syncSystem);
+      window.removeEventListener('storage', syncStorage);
+    };
+  }, []);
+  useEffect(() => {
+    publishScheme(pinned, rendered);
+    setColorScheme(rendered);
+  }, [pinned, rendered, setColorScheme]);
+  function toggleScheme() {
+    const target = rendered === 'light' ? 'dark' : 'light';
+    // A choice that matches the system is not stored, so a later OS change still applies.
+    setPinned(target === system ? null : target);
+  }
   const name = names.find(n => route === componentRoute(n));
   const page =
     route === '/'
@@ -846,13 +895,15 @@ export function App({initialRoute}: {initialRoute?: string} = {}) {
           </a>
         </nav>
         <div className="header-tools">
-          <button
-            className="theme-button"
-            aria-label={
-              scheme === 'light' ? '다크 테마로 변경' : '라이트 테마로 변경'
-            }
-            onClick={() => setScheme(scheme === 'light' ? 'dark' : 'light')}>
-            {scheme === 'light' ? '◐' : '◑'}
+          <button type="button" className="theme-button" onClick={toggleScheme}>
+            <span className="theme-option to-dark">
+              <span aria-hidden="true">◐</span>
+              <span className="theme-option-label">다크 테마로 변경</span>
+            </span>
+            <span className="theme-option to-light">
+              <span aria-hidden="true">◑</span>
+              <span className="theme-option-label">라이트 테마로 변경</span>
+            </span>
           </button>
           <a
             href={github}
